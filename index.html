@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>성경 · 세계사 · 신화 · 고전문학 통합 연표 & 연대별 그래프</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif KR & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #FAFAF8;
+      color: #1F2937;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', Georgia, serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Custom subtle scrollbar for horizontal Swimlane graph */
+    .graph-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .graph-scroll::-webkit-scrollbar-track {
+      background: #F3F4F6;
+      border-radius: 4px;
+    }
+    .graph-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .graph-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .stage-fade {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-highlight {
+      box-shadow: 0 0 0 2px #1E3A5F, 0 10px 25px -5px rgba(30, 58, 95, 0.14);
+      transition: box-shadow 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold tracking-widest uppercase text-[#1E3A5F] mb-2">
+            Repairing the Ruins · 기독교 고전교육 통합 연표 &amp; 타임라인 그래프
+          </p>
+          <h1 class="font-serif-kr text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+            성경 · 세계사 · 신화 · 고전문학 통합 연표
+          </h1>
+          <p class="mt-2 text-sm text-gray-600 max-w-2xl leading-relaxed">
+            모든 역사는 하나님의 섭리 아래 놓인 하나의 실제 역사입니다(12강). 성경과 세계사를 같은 시간선 위에 배치하고, 당시의 신화·사상과 위대한 고전(13강)을 트리비움(문법·논리·수사학) 단계에 맞춰 연결했습니다.
+          </p>
+        </div>
+
+        <!-- 뷰 모드 전환 버튼 -->
+        <div class="inline-flex bg-[#FAFAF8] p-1 rounded-xl border border-gray-200 self-start lg:self-end shrink-0" role="group" aria-label="화면 보기 모드">
+          <button type="button" id="view-both" onclick="setViewMode('both')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">
+            그래프 + 상세 연표
+          </button>
+          <button type="button" id="view-graph" onclick="setViewMode('graph')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">
+            그래프만 크게 보기
+          </button>
+          <button type="button" id="view-list" onclick="setViewMode('list')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">
+            상세 연표만 보기
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 상단 고정 컨트롤 바: 트리비움 3단계 전환 + 검색 + 시대 필터 -->
+  <div class="sticky top-0 z-30 bg-[#FAFAF8]/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- 트리비움 3단계 전환 탭 -->
+        <div class="inline-flex bg-white p-1 rounded-xl border border-gray-200 shadow-sm w-full lg:w-auto" role="tablist" aria-label="트리비움 학습 단계">
+          <button type="button" id="tab-grammar" onclick="setStage('grammar')" class="flex-1 lg:flex-none px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all" role="tab">
+            초등 · 문법 <span class="hidden sm:inline font-normal opacity-75">(Grammar)</span>
+          </button>
+          <button type="button" id="tab-logic" onclick="setStage('logic')" class="flex-1 lg:flex-none px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all" role="tab">
+            중등 · 논리 <span class="hidden sm:inline font-normal opacity-75">(Logic)</span>
+          </button>
+          <button type="button" id="tab-rhetoric" onclick="setStage('rhetoric')" class="flex-1 lg:flex-none px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all" role="tab">
+            고등 · 수사학 <span class="hidden sm:inline font-normal opacity-75">(Rhetoric)</span>
+          </button>
+        </div>
+
+        <!-- 키워드 검색창 -->
+        <div class="relative w-full lg:w-80">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            oninput="handleSearch(this.value)"
+            placeholder="인물, 사건, 신화, 고전 제목 검색..."
+            class="w-full pl-10 pr-9 py-2 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/20 focus:border-[#1E3A5F] transition"
+          />
+          <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1" aria-label="검색어 지우기">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 7개 대시대 필터 버튼 -->
+      <div class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="era-filter-container">
+        <!-- JS로 동적 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-7">
+
+    <!-- 1. 트리비움 단계별 학습 원칙 요약 배너 -->
+    <section id="stage-principle-banner" class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm stage-fade">
+      <!-- JS로 동적 렌더링 -->
+    </section>
+
+    <!-- 2. 연대별 한눈에 보는 인터랙티브 Swimlane 그래프 -->
+    <section id="graph-section" class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <!-- 그래프 헤더: 제목, 레인 토글 범례, 확대/축소 버튼 -->
+      <div class="px-5 py-4 border-b border-gray-200 bg-[#FAFAF8]/70 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif-kr text-base sm:text-lg font-bold text-gray-900">
+            연대별 통합 타임라인 그래프 <span class="text-xs font-normal text-gray-500 ml-1">(바를 클릭하면 상세 내용으로 이동합니다)</span>
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between xl:justify-end gap-3">
+          <!-- 4개 레인 On/Off 토글 범례 -->
+          <div class="flex flex-wrap items-center gap-1.5" id="lane-legend-container">
+            <!-- JS로 동적 렌더링 -->
+          </div>
+
+          <!-- 확대 / 축소 컨트롤 -->
+          <div class="inline-flex items-center bg-white border border-gray-200 rounded-lg p-0.5 shrink-0">
+            <button type="button" id="zoom-compact" onclick="setGraphZoom('compact')" class="px-2.5 py-1 text-xs font-medium rounded-md transition">
+              한눈에 보기
+            </button>
+            <button type="button" id="zoom-wide" onclick="setGraphZoom('wide')" class="px-2.5 py-1 text-xs font-medium rounded-md transition">
+              넓게 보기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 그래프 본문 (가로 스크롤 가능) -->
+      <div id="graph-scroll-wrapper" class="overflow-x-auto graph-scroll relative">
+        <div id="swimlane-graph-canvas" class="relative select-none">
+          <!-- JS로 Swimlane 그래프 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 그래프만 보기 모드일 때 선택된 시대의 상세 정보를 즉시 표시하는 패널 -->
+      <div id="graph-selected-detail" class="hidden border-t border-gray-200 bg-[#FAFAF8]/60 p-5">
+        <!-- JS로 동적 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 3. 상세 연표 카드 섹션 -->
+    <section id="timeline-list-section">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 px-1">
+        <p id="result-count" class="text-sm text-gray-700 font-medium"></p>
+        <p class="text-xs text-gray-500">
+          * 고대 연대는 성경 연대학과 역사학계 통설을 참고한 대략적 시기입니다.
+        </p>
+      </div>
+
+      <div id="timeline-container" class="space-y-6">
+        <!-- JS로 동적 렌더링 -->
+      </div>
+
+      <!-- 검색 결과 없음 -->
+      <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-gray-200">
+        <p class="text-gray-800 font-medium text-base mb-1">일치하는 연표 항목이 없습니다.</p>
+        <p class="text-gray-500 text-sm mb-4">다른 키워드로 검색하거나 시대 필터를 초기화해 보세요.</p>
+        <button type="button" onclick="resetAllFilters()" class="px-4 py-2 text-sm font-medium text-white bg-[#1E3A5F] rounded-lg hover:bg-[#162c48] transition">
+          전체 연표 보기
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 플로팅 툴팁 (그래프 바 호버 시 표시) -->
+  <div id="graph-tooltip" class="fixed z-50 pointer-events-none hidden max-w-xs sm:max-w-sm bg-gray-900/95 text-white rounded-xl shadow-xl border border-gray-700/80 p-3.5 text-xs leading-relaxed backdrop-blur-sm">
+    <!-- JS로 동적 채움 -->
+  </div>
+
+  <!-- 푸터 -->
+  <footer class="mt-10 bg-white border-t border-gray-200 py-7">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-gray-500">
+      <div>
+        <p class="font-semibold text-gray-700 mb-0.5">《기독교 고전교육을 말하다》 (Repairing the Ruins) 기반 통합 연표</p>
+        <p>1강(성경적 대립), 7~8강(트리비움), 12강(크리스 슐렉트의 역사관), 13강(더글라스 윌슨의 문학관)의 원리를 반영했습니다.</p>
+      </div>
+      <p class="text-gray-400">Classical Christian Education Reference</p>
+    </div>
+  </footer>
+
+  <!-- 애플리케이션 데이터 및 스크립트 -->
+  <script>
+    // =========================================================================
+    // 1. 트리비움 3단계 학습 원칙 (Repairing the Ruins 기반)
+    // =========================================================================
+    const STAGE_INFO = {
+      grammar: {
+        label: '초등 · 문법 단계 (Grammar)',
+        shortLabel: '초등 · 문법',
+        badgeColor: 'bg-[#1E3A5F] text-white',
+        summary: '기초 사실 축적과 명확한 범주 구분의 시기',
+        principle: '성경은 "실제로 일어난 참된 역사"이고, 신화는 "옛사람들이 하나님을 모를 때 지어낸 이야기"라는 분명한 구분선을 세워줍니다. 연도 암기보다 사건의 흐름, 인물, 동시대 감각을 이야기와 반복으로 즐겁게 축적하는 데 집중합니다.',
+        points: [
+          '역사(12강): 성경과 세계사를 같은 시간선 위에 놓고 실제 사건의 순서를 익힘',
+          '문학(13강): 우화·고전 동화·시를 다독하며 어휘력과 선악의 직관적 감각을 기름',
+          '세계관(1강): 신화 속 변덕스러운 신들과 거룩하신 성경의 하나님을 단순하게 대조함'
+        ]
+      },
+      logic: {
+        label: '중등 · 논리 단계 (Logic)',
+        shortLabel: '중등 · 논리',
+        badgeColor: 'bg-[#0F766E] text-white',
+        summary: '인과관계 파악과 성경적 대립(Antithesis) 훈련의 시기',
+        principle: '단순한 사실 나열을 넘어 "왜 이런 사건이 일어났는가?"라는 역사적 인과관계를 탐구합니다. 1강에서 강조하는 성경적 대립의 관점으로 이교 문화와 세속 사상의 전제를 분석하고, 1차 사료 입문을 시작합니다.',
+        points: [
+          '역사(12강): 제국의 흥망과 시대정신을 분석하며 그 배후에 있는 하나님의 섭리를 살핌',
+          '문학(13강): 등장인물의 동기, 갈등 구조, 작가의 세계관을 성경적 진리와 대조해 토론함',
+          '논리 적용: 고대 신화와 근현대 사상 속에 숨겨진 오류와 전제를 분별하는 연습을 함'
+        ]
+      },
+      rhetoric: {
+        label: '고등 · 수사학 단계 (Rhetoric)',
+        shortLabel: '고등 · 수사학',
+        badgeColor: 'bg-[#4338CA] text-white',
+        summary: '위대한 고전(Great Books) 원전 비평과 변증·표현의 시기',
+        principle: '인류 문명을 형성한 위대한 고전 원전을 직접 읽고 비평합니다. 신학적·철학적 주제를 깊이 있게 탐구하며, 세속 사상 앞에서 기독교 세계관의 합리성과 진리를 설득력 있는 에세이와 토론으로 표현합니다.',
+        points: [
+          '역사(12강): 1차 사료와 역사 서술의 관점을 비평하며 기독교적 역사 철학을 정립함',
+          '문학(13강): 위대한 고전 속 인간 본성과 구원의 갈망을 읽어내고 복음으로 응답함',
+          '변증과 표현: 시대의 핵심 사상(인문주의·계몽주의·포스트모더니즘)에 맞서 논증으로 답함'
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. 4개 Swimlane 레인 정의
+    // =========================================================================
+    const LANES = [
+      {
+        id: 'biblical',
+        label: '성경 · 교회사',
+        subLabel: '실제 사건',
+        color: '#1E3A5F',
+        bgClass: 'bg-[#1E3A5F]',
+        softBg: 'bg-[#1E3A5F]/10',
+        textClass: 'text-[#1E3A5F]',
+        borderClass: 'border-[#1E3A5F]/30'
+      },
+      {
+        id: 'world',
+        label: '세계사 · 한국사',
+        subLabel: '실제 문명·제국',
+        color: '#0F766E',
+        bgClass: 'bg-[#0F766E]',
+        softBg: 'bg-[#0F766E]/10',
+        textClass: 'text-[#0F766E]',
+        borderClass: 'border-[#0F766E]/30'
+      },
+      {
+        id: 'myth',
+        label: '당시 신화 · 사상',
+        subLabel: '지어낸 이야기·이교 문화',
+        color: '#9A3412',
+        bgClass: 'bg-[#9A3412]',
+        softBg: 'bg-[#9A3412]/10',
+        textClass: 'text-[#9A3412]',
+        borderClass: 'border-[#9A3412]/30'
+      },
+      {
+        id: 'classic',
+        label: '연계 고전 문학',
+        subLabel: '단계별 실시간 반영',
+        color: '#4338CA',
+        bgClass: 'bg-[#4338CA]',
+        softBg: 'bg-[#4338CA]/10',
+        textClass: 'text-[#4338CA]',
+        borderClass: 'border-[#4338CA]/30'
+      }
+    ];
+
+    // =========================================================================
+    // 3. 7개 대시대 필터 정의
+    // =========================================================================
+    const ERA_FILTERS = [
+      { id: 'all', label: '전체 (17)' },
+      { id: '1', label: '① 고대 초기~사사' },
+      { id: '2', label: '② 왕국~포로기' },
+      { id: '3', label: '③ 중간기~신약' },
+      { id: '4', label: '④ 초대교회~중세' },
+      { id: '5', label: '⑤ 종교개혁~근대' },
+      { id: '6', label: '⑥ 현대 (1914~)' }
+    ];
+
+    // =========================================================================
+    // 4. 17개 세부 시대 통합 연표 데이터 (창조 ~ 현대)
+    // =========================================================================
+    const TIMELINE_DATA = [
+      {
+        id: 1,
+        eraGroup: '1',
+        shortPeriod: '~BC 2000',
+        period: '~BC 2000경',
+        title: '창조 · 홍수 · 바벨탑',
+        shortBiblical: '천지창조, 타락, 노아 홍수, 바벨탑',
+        shortWorld: '수메르·이집트 고왕국, 피라미드',
+        shortMyth: '길가메시 홍수 설화, 태양신(라)',
+        biblical: '하나님의 천지창조, 인류의 타락(창 3장), 노아의 대홍수 심판과 언약, 바벨탑 사건과 언어의 혼잡 및 인류의 분산.',
+        world: '메소포타미아(수메르) 도시 국가 형성과 쐐기문자 발명, 이집트 고왕국 시대 및 기자의 대피라미드 건설.',
+        myth: '수메르·바빌로니아의 《길가메시 서사시》(홍수 설화), 이집트 태양신(라) 중심의 다신교 창조 신화.',
+        worldviewPoint: '성경의 대홍수는 도덕적 죄악에 대한 공의로운 심판인 반면, 고대 신화는 변덕스러운 신들의 충동으로 묘사합니다.',
+        stages: {
+          grammar: {
+            shortBook: '《이솝 우화》',
+            book: '《이솝 우화》 / 창세기 이야기 그림책',
+            author: '이솝(Aesop)',
+            reason: '인류의 기원과 선악, 지혜의 기초를 명료한 이야기로 익히며 창조 질서와 도덕적 교훈을 자연스럽게 연결합니다.',
+            guide: '성경의 노아 홍수(실제 역사)와 길가메시 홍수 이야기(변형된 신화)의 차이를 짚어보고, 하나님이 세상을 창조하신 목적을 말해 보세요.'
+          },
+          logic: {
+            shortBook: '《길가메시 서사시》',
+            book: '《길가메시 서사시》 (청소년 완역)',
+            author: '고대 메소포타미아',
+            reason: '성경과 가장 오래된 고대 근동 문헌을 나란히 비교하며, 홍수 심판의 원인과 신관의 차이를 논리적으로 분석합니다.',
+            guide: '길가메시 신화의 신들은 "인간이 시끄러워서" 홍수를 내리지만 성경의 하나님은 "죄악" 때문에 심판하십니다. 두 신관의 차이를 비교해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《길가메시》·《에누마 엘리시》',
+            book: '《길가메시 서사시》 원전 및 《에누마 엘리시》 발췌',
+            author: '고대 바빌로니아 문헌',
+            reason: '고대 근동의 영웅주의와 불멸을 향한 갈망을 성경적 창조·타락·구속의 서사와 대조해 비평합니다.',
+            guide: '에세이 주제: "영생을 찾아 떠난 길가메시의 좌절과 창세기 3장의 생명나무는 인간 본성의 어떤 근본적 한계를 드러내는가?"'
+          }
+        }
+      },
+      {
+        id: 2,
+        eraGroup: '1',
+        shortPeriod: 'BC 2000~1700',
+        period: 'BC 2000~1700경',
+        title: '족장 시대',
+        shortBiblical: '아브라함 언약, 이삭, 야곱',
+        shortWorld: '고바빌로니아(함무라비), 고조선',
+        shortMyth: '바빌로니아 다신교, 미노아 미궁',
+        biblical: '갈대아 우르에서 아브라함의 부르심과 가나안 이주, 하나님의 언약 체결, 이삭의 출생과 모리아산 사건, 야곱과 열두 아들.',
+        world: '고바빌로니아 제국(함무라비 법전), 이집트 중왕국 시대, 한반도 고조선 건국 전승 시기.',
+        myth: '메소포타미아의 달신(난나) 등 다신교 숭배, 크레타(미노아) 문명의 미궁과 미노타우로스 전설.',
+        worldviewPoint: '우상 숭배가 가득한 문명의 중심(우르)을 떠나 보이지 않는 하나님과 언약을 맺은 믿음의 여정이 시작됩니다.',
+        stages: {
+          grammar: {
+            shortBook: '《어린이를 위한 그리스 신화》',
+            book: '《어린이를 위한 그리스 신화》 (미노아 미궁 편)',
+            author: '나다니엘 호손 / 불핀치',
+            reason: '아브라함이 살던 동시대 지중해 세계의 상상력을 엿보되, 우상을 떠나 하나님을 따른 아브라함의 믿음과 대조합니다.',
+            guide: '우르는 크고 화려한 도시였지만 여러 우상을 섬겼습니다. 하나님이 아브라함에게 고향을 떠나라고 하신 이유를 이야기해 보세요.'
+          },
+          logic: {
+            shortBook: '《함무라비 법전》 비교',
+            book: '《함무라비 법전》 발췌 및 구약 언약 비교',
+            author: '함무라비 왕',
+            reason: '고대 근동의 성문법과 성경의 언약·법 체계를 비교하여, 계급 사회의 법과 성경적 인간 존엄의 차이를 탐구합니다.',
+            guide: '함무라비 법전은 신분에 따라 형벌이 달랐습니다. 성경의 법이 인간의 생명을 어떻게 다르게 대우하는지 찾아보세요.'
+          },
+          rhetoric: {
+            shortBook: '《공포와 전율》 비평',
+            book: '《공포와 전율》 (비평적 읽기) 및 창세기 주석',
+            author: '쇠렌 키르케고르',
+            reason: '모리아산 사건에 대한 근대 실존주의 해석을 성경적 언약 신학의 관점에서 비평적으로 검토합니다.',
+            guide: '토론 주제: "아브라함의 순종은 비합리적 도약인가, 아니면 부활과 언약의 신실하심에 근거한 합리적 신뢰인가?(히 11:19)"'
+          }
+        }
+      },
+      {
+        id: 3,
+        eraGroup: '1',
+        shortPeriod: 'BC 1700~1400',
+        period: 'BC 1700~1400경',
+        title: '이집트 체류와 출애굽',
+        shortBiblical: '요셉 총리, 모세, 10재앙, 출애굽',
+        shortWorld: '이집트 신왕국, 히타이트, 상나라',
+        shortMyth: '이집트 《사자의 서》, 바로 신격화',
+        biblical: '요셉의 이집트 총리 등극과 야곱 가족의 이주, 노예 생활, 모세의 소명, 이집트 10가지 재앙, 홍해 도하와 시내산 십계명.',
+        world: '이집트 신왕국 전성기(투트모세 3세·투탕카멘·람세스 2세), 히타이트 제국, 중국 상(은)나라와 갑골문자.',
+        myth: '이집트 《사자의 서》(사후 심판), 나일강·태양신 등 이집트 다신교와 바로(파라오) 신격화 사상.',
+        worldviewPoint: '10가지 재앙은 이집트의 가짜 신들에 대한 심판이며, 십계명은 노예에서 해방된 백성에게 주신 자유의 헌장입니다.',
+        stages: {
+          grammar: {
+            shortBook: '《어린이를 위한 세계사 1》',
+            book: '《어린이를 위한 세계사 1권》 / 요셉·모세 이야기',
+            author: '수전 와이즈 바우어',
+            reason: '나일강 문명과 10가지 재앙을 연결해, 하나님이 이집트의 가짜 신들보다 크신 분임을 명쾌하게 익힙니다.',
+            guide: '이집트 사람들은 나일강과 태양을 신으로 섬겼습니다. 하나님이 강을 피로 바꾸고 어둠을 내리신 사건이 무엇을 보여주었을까요?'
+          },
+          logic: {
+            shortBook: '《황금 술잔》',
+            book: '《황금 술잔(The Golden Goblet)》',
+            author: '엘로이즈 자비스 맥그로',
+            reason: '고대 이집트 장인 사회의 갈등을 통해 이교 문화 속에서도 정직과 진실을 지키는 태도를 고민합니다.',
+            guide: '형들의 악한 행동을 선으로 바꾸신 요셉의 고백(창 50:20)에서 인간의 책임과 하나님의 주권이 어떻게 함께 작용하는지 설명해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《사자의 서》·종주권 조약',
+            book: '《이집트 사자의 서》 발췌 및 히타이트 종주권 조약 비교',
+            author: '고대 근동 1차 사료',
+            reason: '이집트의 행위 구원관(심장 무게 달기)과 성경의 은혜 언약, 그리고 절대 군주제와 언약적 법치를 신학적으로 대조합니다.',
+            guide: '에세이 주제: "이집트 사후 심판 사상(마아트)과 성경의 유월절 어린양은 죄와 구원의 문제를 어떻게 근본적으로 다르게 해결하는가?"'
+          }
+        }
+      },
+      {
+        id: 4,
+        eraGroup: '1',
+        shortPeriod: 'BC 1400~1050',
+        period: 'BC 1400~1050경',
+        title: '가나안 정복과 사사 시대',
+        shortBiblical: '여호수아, 사사들(삼손), 룻, 사무엘',
+        shortWorld: '미케네 문명, 트로이 전쟁, 블레셋',
+        shortMyth: '바알·아세라 신화, 트로이 구전',
+        biblical: '여호수아의 가나안 정복과 땅 분배, 사사 시대의 영적 악순환(드보라·기드온·삼손), 룻의 신앙, 사무엘의 등장.',
+        world: '그리스 미케네 문명, 트로이 전쟁(BC 1200경), 해양민족 이동과 블레셋 정착, 후기 청동기 문명 붕괴.',
+        myth: '가나안의 바알·아세라 풍요 신화(인신 제사 포함), 그리스 영웅 신화와 트로이 전쟁 구전 전승.',
+        worldviewPoint: '절대적 기준(하나님의 통치)을 버리고 "각기 자기 소견에 옳은 대로" 행할 때 사회가 어떻게 무너지는지 보여줍니다.',
+        stages: {
+          grammar: {
+            shortBook: '《어린이를 위한 트로이 전쟁》',
+            book: '《어린이를 위한 트로이 전쟁》 / 《삼손과 사사들》',
+            author: '로저 랜슬린 그린',
+            reason: '같은 시기에 지중해에서 벌어진 트로이 전쟁과 가나안의 사사 시대를 나란히 읽으며 고대 지중해 세계를 익힙니다.',
+            guide: '사사기에 반복되는 "이스라엘에 왕이 없으므로 각기 자기 소견에 옳은 대로 행하였더라"는 말은 무슨 뜻일까요?'
+          },
+          logic: {
+            shortBook: '《블랙 십스 비포 트로이》',
+            book: '《블랙 십스 비포 트로이(Black Ships Before Troy)》',
+            author: '로즈마리 서트클리프',
+            reason: '아킬레우스의 영웅주의와 사사 삼손의 비극을 비교하며 진정한 영웅의 조건을 탐구합니다.',
+            guide: '가나안의 바알 신앙이 농경 사회였던 이스라엘 백성에게 왜 강력한 유혹이었는지 분석해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《일리아스》',
+            book: '《일리아스》 (트로이 전쟁) 및 사사기 신학 비평',
+            author: '호메로스',
+            reason: '명예와 분노를 추구하는 이교적 영웅 윤리와, 인간의 연약함을 통해 일하시는 하나님의 주권을 심층 비교합니다.',
+            guide: '에세이 주제: "사사기의 도덕적 혼란과 호메로스 세계의 영웅 윤리는 절대적 도덕 기준이 부재한 사회의 결말을 어떻게 보여주는가?"'
+          }
+        }
+      },
+      {
+        id: 5,
+        eraGroup: '2',
+        shortPeriod: 'BC 1050~930',
+        period: 'BC 1050~930경',
+        title: '이스라엘 통일 왕국',
+        shortBiblical: '사울·다윗·솔로몬, 성전, 지혜문학',
+        shortWorld: '페니키아 알파벳, 중국 주나라',
+        shortMyth: '고대 근동 지혜문학, 페니키아 신앙',
+        biblical: '사울 왕 즉위, 다윗의 통일 왕국 건설과 예루살렘 수도화, 솔로몬의 성전 건축, 시편·잠언·전도서 기록.',
+        world: '페니키아의 지중해 해양 무역과 알파벳 전파(두로 왕 히람), 중국 주나라 건국과 봉건제 확립.',
+        myth: '고대 근동의 지혜문학(이집트 아메네모페의 교훈 등), 페니키아의 멜카르트·아스타르테 신앙.',
+        worldviewPoint: '참된 지혜의 근본은 인간의 이성이 아니라 "여호와를 경외하는 것"(잠 1:7)에 있음을 선포합니다.',
+        stages: {
+          grammar: {
+            shortBook: '《다윗과 골리앗》·잠언',
+            book: '《다윗과 골리앗》 / 잠언 핵심 구절 암송집',
+            author: '성경 지혜문학',
+            reason: '문법 단계 아이들에게 잠언의 리듬감 있는 지혜 문장과 시편의 시적 표현은 최고의 언어·도덕 암송 교재입니다.',
+            guide: '솔로몬이 부와 명예 대신 "지혜"를 구했을 때 하나님이 기뻐하신 이유를 이야기하고, 잠언 구절 하나를 외워보세요.'
+          },
+          logic: {
+            shortBook: '《전도서》·《시편》 분석',
+            book: '《전도서》 및 《시편》 문학 구조 탐구',
+            author: '솔로몬 · 다윗',
+            reason: '히브리 시의 평행법을 배우며, 잠언의 원리적 지혜와 전도서의 인생 탐구를 논리적으로 구분합니다.',
+            guide: '다윗의 통치와 솔로몬 말년의 타락을 비교하며, 물질적 번영이 왜 신앙의 위기가 될 수 있는지 원인을 분석해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《시편 사색》·전도서',
+            book: '《전도서》 원문 비평 및 C.S. 루이스 《시편 사색》',
+            author: 'C.S. 루이스',
+            reason: '세속적 허무주의("헛되고 헛되다")를 넘어 하나님 경외로 귀결되는 성경적 지혜의 수사학을 탐구합니다.',
+            guide: '토론 주제: "솔로몬의 전도서는 염세주의 문학인가, 아니면 하나님 없는 세속적 성취의 한계를 폭로하는 변증 문학인가?"'
+          }
+        }
+      },
+      {
+        id: 6,
+        eraGroup: '2',
+        shortPeriod: 'BC 930~722',
+        period: 'BC 930~722경',
+        title: '분열 왕국과 선지자 시대',
+        shortBiblical: '남북 분열, 엘리야·이사야, 북이스라엘 멸망',
+        shortWorld: '앗수르 제국, 첫 올림픽, 로마 건국',
+        shortMyth: '호메로스 서사시 기록, 로마 건국 신화',
+        biblical: '북이스라엘과 남유다 분열, 엘리야·엘리사·아모스·호세아·이사야의 사역, 북이스라엘의 앗수르에 의한 멸망(BC 722).',
+        world: '앗수르(아시리아) 제국의 패권, 고대 그리스 폴리스 형성 및 첫 올림픽(BC 776), 로마 건국 전승(BC 753경).',
+        myth: '호메로스 《일리아스》·《오디세이아》 문자 기록, 헤시오도스 《신통기》, 로마 로물루스와 레무스 건국 신화.',
+        worldviewPoint: '이사야가 만군의 여호와를 선포하던 동시대 그리스에서 호메로스 서사시가 기록되어 운명론과 섭리관이 대비됩니다.',
+        stages: {
+          grammar: {
+            shortBook: '《어린이를 위한 오디세이아》',
+            book: '《어린이를 위한 오디세이아》',
+            author: '로즈마리 서트클리프',
+            reason: '이사야 선지자 시대에 그리스에서 호메로스의 서사시가 기록되었음을 연결하며 고전 문학의 기초 어휘를 익힙니다.',
+            guide: '갈멜산에서 엘리야가 바알 선지자들과 대결한 이야기를 떠올리며, 살아 계신 하나님과 우상의 차이를 말해 보세요.'
+          },
+          logic: {
+            shortBook: '《오디세이아》',
+            book: '《오디세이아》 (청소년 완역) 및 아모스·이사야서',
+            author: '호메로스',
+            reason: '지혜와 교활함으로 귀향하는 오디세우스와, 타락한 시대에 공의를 외친 구약 선지자들의 가치관을 대조합니다.',
+            guide: '북이스라엘의 멸망 원인이 군사력이 아니라 언약 파기에 있다는 선지자들의 진단을 앗수르 제국의 팽창과 연결해 설명해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《일리아스》·《오디세이아》',
+            book: '《일리아스》 · 《오디세이아》 완역본',
+            author: '호메로스',
+            reason: '서구 문학의 원형을 원전으로 읽으며, 운명론(Moira)과 인간적 탁월함(Arete)을 성경적 섭리관과 대조 비평합니다.',
+            guide: '에세이 주제: "호메로스 서사시 속 신들의 변덕과 운명은 이사야서가 선포하는 여호와의 주권과 어떻게 대비되는가?"'
+          }
+        }
+      },
+      {
+        id: 7,
+        eraGroup: '2',
+        shortPeriod: 'BC 722~539',
+        period: 'BC 722~539경',
+        title: '남유다 말기와 바벨론 포로',
+        shortBiblical: '예레미야, 예루살렘 함락, 다니엘·에스겔',
+        shortWorld: '신바빌로니아(느부갓네살), 솔론 개혁',
+        shortMyth: '바벨론 마르둑·점성술, 이솝 우화',
+        biblical: '히스기야·요시야의 종교개혁, 예레미야의 눈물, 예루살렘 함락(BC 586), 바벨론 포로기(다니엘, 에스겔).',
+        world: '신바빌로니아 제국(느부갓네살 2세, 공중정원), 메대-페르시아 제국의 부상, 그리스 솔론의 개혁.',
+        myth: '바벨론의 주신 마르둑 숭배와 점성술, 고대 그리스 서정시와 《이솝 우화》 형성기.',
+        worldviewPoint: '다니엘은 세속 제국의 학문을 배우되 우상 숭배는 거부함으로써, 1강의 "네 번째 태도(성경적 토대)"를 삶으로 보여줍니다.',
+        stages: {
+          grammar: {
+            shortBook: '《이솝 우화》·다니엘 이야기',
+            book: '《이솝 우화》 완역 그림책 / 다니엘과 세 친구',
+            author: '이솝(Aesop)',
+            reason: '바벨론 포로기와 동시대인 BC 6세기 그리스에서 전해진 이솝 우화를 읽으며 동시대 감각과 분별력을 기릅니다.',
+            guide: '다니엘은 바벨론의 학문을 열심히 배웠지만 우상에게 절하는 것만은 거절했습니다. 우리가 세상에서 배울 것과 지킬 것은 무엇일까요?'
+          },
+          logic: {
+            shortBook: '헤로도토스 《역사》 발췌',
+            book: '《다니엘서》 및 헤로도토스 《역사》 (바빌론 편)',
+            author: '다니엘 / 헤로도토스',
+            reason: '그리스 역사가 헤로도토스가 묘사한 바빌론 제국과, 그 제국의 흥망을 예언한 다니엘서를 나란히 읽습니다.',
+            guide: '다니엘이 바벨론의 언어를 익히면서도 신앙을 지킨 태도는 Repairing the Ruins 1강의 네 가지 태도 중 어디에 해당하는지 논증해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《역사》·예레미야서',
+            book: '헤로도토스 《역사(Histories)》 및 예레미야·다니엘서',
+            author: '헤로도토스',
+            reason: '제국의 교만(Hybris)과 몰락을 다룬 헤로도토스의 역사관과, 열방을 주관하시는 하나님의 섭리(단 2장)를 비교합니다.',
+            guide: '토론 주제: "예레미야가 바벨론 포로들에게 그 성읍의 평안을 구하라 명한 것(렘 29:7)은 기독교인의 시민적 책임에 어떤 원리를 주는가?"'
+          }
+        }
+      },
+      {
+        id: 8,
+        eraGroup: '2',
+        shortPeriod: 'BC 539~400',
+        period: 'BC 539~400경',
+        title: '페르시아 시대와 예루살렘 귀환',
+        shortBiblical: '고레스 칙령, 에스더, 에스라·느헤미야',
+        shortWorld: '페르시아 전쟁, 아테네 황금기',
+        shortMyth: '그리스 비극, 소크라테스·플라톤, 공자',
+        biblical: '고레스 칙령(BC 538)과 1~3차 포로 귀환, 스룹바벨 성전 재건, 에스더의 구원, 에스라·느헤미야의 말씀·성벽 재건.',
+        world: '페르시아 제국(고레스·크세르크세스), 그리스-페르시아 전쟁, 아테네 황금기(페리클레스), 펠로폰네소스 전쟁.',
+        myth: '그리스 3대 비극(소포클레스 등), 소크라테스·플라톤 철학, 동양의 공자·석가모니 사상.',
+        worldviewPoint: '인간 이성의 정점인 그리스 철학이 태동할 때, 하나님은 이방 왕 고레스를 들어 언약 백성을 회복시키십니다.',
+        stages: {
+          grammar: {
+            shortBook: '《페르시아 전쟁 이야기》',
+            book: '《페르시아 전쟁 이야기》 / 에스더·느헤미야 이야기',
+            author: '헤로도토스 편역',
+            reason: '에스더의 남편 아하수에로 왕(크세르크세스)이 그리스와 싸운 페르시아 왕임을 연결하면 성경과 세계사가 하나로 꿰어집니다.',
+            guide: '느헤미야가 한 손에는 무기를, 한 손에는 연장을 들고 성벽을 쌓은 이야기를 통해 무너진 것을 회복하는 태도를 이야기해 보세요.'
+          },
+          logic: {
+            shortBook: '《안티고네》·《소크라테스의 변명》',
+            book: '《안티고네》 / 《소크라테스의 변명》',
+            author: '소포클레스 / 플라톤',
+            reason: '국가법과 도덕법의 충돌(안티고네), 진리를 향한 질문법(소크라테스)을 통해 정의와 논리의 힘을 탐구합니다.',
+            guide: '소크라테스의 질문법이 오류를 드러내는 데 어떻게 쓰였는지 살펴보고, 성경적 진리 탐구에서 논리의 역할을 정리해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '플라톤 《국가》·《오이디푸스 왕》',
+            book: '《국가(Republic)》 · 《오이디푸스 왕》 · 《펠로폰네소스 전쟁사》',
+            author: '플라톤 / 소포클레스 / 투키디데스',
+            reason: '고대 그리스 지성의 정점을 원전으로 마주하며, 플라톤의 이상국가론을 성경적 인간관(타락과 은혜)으로 비평합니다.',
+            guide: '에세이 주제: "플라톤의 《국가》가 제안하는 철인 통치는 인간의 죄성과 구원의 필요성에 대해 무엇을 보지 못했는가?"'
+          }
+        }
+      },
+      {
+        id: 9,
+        eraGroup: '3',
+        shortPeriod: 'BC 400~BC 4',
+        period: 'BC 400~BC 4경',
+        title: '신구약 중간기: 헬레니즘과 로마 공화정',
+        shortBiblical: '70인역(LXX) 번역, 마카비 혁명',
+        shortWorld: '알렉산드로스 대왕, 포에니 전쟁, 진·한',
+        shortMyth: '아리스토텔레스, 스토아·에피쿠로스',
+        biblical: '구약 70인역(LXX) 헬라어 번역, 셀레우코스 왕조의 성전 모독, 마카비 혁명과 하스몬 왕조, 바리새파·사두개파 형성.',
+        world: '알렉산드로스 대왕의 동방 원정과 헬레니즘 문화 확산, 로마 공화정 확장과 포에니 전쟁(한니발), 율리우스 카이사르, 진·한 제국.',
+        myth: '아리스토텔레스 철학(형식 논리학·수사학), 스토아 학파(금욕·이성)와 에피쿠로스 학파(쾌락·원자론).',
+        worldviewPoint: '하나님은 헬라어 공용화와 로마의 도로망을 통해 복음이 온 세상에 전파될 역사적 무대("때가 차매")를 예비하셨습니다.',
+        stages: {
+          grammar: {
+            shortBook: '《알렉산더 대왕》·한니발',
+            book: '《알렉산더 대왕과 부케팔로스》 / 한니발의 알프스 넘기',
+            author: '플루타르코스 편역',
+            reason: '알렉산드로스 대왕이 헬라어를 세계 공용어로 만든 사건이 훗날 신약 성경 기록의 통로가 되었음을 익힙니다.',
+            guide: '신약 성경이 히브리어가 아니라 헬라어(그리스어)로 쓰인 이유를 알렉산드로스 대왕의 정복과 연결해 설명해 보세요.'
+          },
+          logic: {
+            shortBook: '《플루타르코스 영웅전》',
+            book: '《플루타르코스 영웅전》 (알렉산드로스·카이사르 선별)',
+            author: '플루타르코스',
+            reason: '역사적 인물의 미덕과 결함을 대조하는 서술을 통해 인격과 리더십을 논리적으로 평가하는 눈을 기릅니다.',
+            guide: '스토아 학파와 에피쿠로스 학파의 핵심 주장을 요약하고, 훗날 사도 바울이 아덴에서 이들과 어떻게 대화했는지(행 17장) 찾아보세요.'
+          },
+          rhetoric: {
+            shortBook: '《니코마코스 윤리학》·《수사학》',
+            book: '아리스토텔레스 《니코마코스 윤리학》 · 《수사학》 · 《시학》',
+            author: '아리스토텔레스',
+            reason: '기독교 고전교육의 논리학과 수사학의 기초를 놓은 아리스토텔레스의 원전을 읽으며 덕 윤리와 설득의 원리를 체화합니다.',
+            guide: '토론 주제: "아리스토텔레스의 중용과 덕 윤리는 기독교 윤리와 어디까지 일치하며, 죄와 성령의 역사 앞에서 어디서 갈라지는가?"'
+          }
+        }
+      },
+      {
+        id: 10,
+        eraGroup: '3',
+        shortPeriod: 'BC 4~AD 100',
+        period: 'BC 4경~AD 100경',
+        title: '신약 시대: 예수 그리스도와 사도들',
+        shortBiblical: '예수 성육신·십자가·부활, 바울 선교',
+        shortWorld: '로마 제국(아우구스투스·네로), 폼페이',
+        shortMyth: '베르길리우스 《아이네이스》, 황제 숭배',
+        biblical: '역사의 중심이신 예수 그리스도의 성육신·공생애·십자가 대속과 부활, 오순절 성령 강림, 사도 바울의 선교와 신약 성경 기록, 예루살렘 멸망(AD 70).',
+        world: '초대 황제 아우구스투스와 팍스 로마나(로마의 평화), 네로 황제와 로마 대화재, 폼페이 화산 폭발(AD 79), 한반도 삼국시대 초기.',
+        myth: '로마의 그리스 신화 수용, 베르길리우스의 건국 서사시 《아이네이스》, 로마 황제 숭배 사상, 초기 영지주의.',
+        worldviewPoint: '예수 그리스도의 성육신과 부활은 인류 역사를 BC와 AD로 나누는 절대적 분기점이자 모든 예언의 성취입니다.',
+        isCenterOfHistory: true,
+        stages: {
+          grammar: {
+            shortBook: '《청동 활》',
+            book: '《청동 활(The Bronze Bow)》 / 복음서 이야기',
+            author: '엘리자베스 조지 스피어',
+            reason: '로마 지배하의 갈릴리 청년 다니엘의 이야기를 통해 정치적 메시아를 기다리던 시대적 갈등과 예수님의 사랑을 이해합니다.',
+            guide: '로마 황제 아우구스투스의 호적 명령이 어떻게 예수님이 베들레헴에서 태어나시도록(미가서 예언 성취) 쓰였는지 이야기해 보세요.'
+          },
+          logic: {
+            shortBook: '《줄리어스 시저》·《쿼 바디스》',
+            book: '《줄리어스 시저》 / 《쿼 바디스》',
+            author: '셰익스피어 / 시엔키에비치',
+            reason: '칼로 세우는 로마의 평화(Pax Romana)와 십자가로 세우는 하나님 나라의 차이를 극적으로 대조합니다.',
+            guide: '로마의 도로망, 치안, 헬라어가 복음 전파에 어떤 역사적 조건을 마련했는지 "때가 차매(갈 4:4)"의 관점에서 정리해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《아이네이스》·요세푸스',
+            book: '베르길리우스 《아이네이스》 · 요세푸스 《유대 전쟁사》',
+            author: '베르길리우스 / 요세푸스',
+            reason: '로마 제국의 영광과 경건(Pietas)을 노래한 《아이네이스》를 읽으며 제국의 논리와 그리스도의 겸비한 왕국을 대조합니다.',
+            guide: '에세이 주제: "베르길리우스가 칭송한 로마의 평화(강자를 굴복시키는 평화)와 산상수훈의 평화는 어떤 근본적 대립을 이루는가?"'
+          }
+        }
+      },
+      {
+        id: 11,
+        eraGroup: '4',
+        shortPeriod: 'AD 100~476',
+        period: 'AD 100~476',
+        title: '초대교회와 박해 · 공인',
+        shortBiblical: '순교자들, 기독교 공인(313), 니케아, 아우구스티누스',
+        shortWorld: '로마 5현제, 동서 로마 분열, 서로마 멸망(476)',
+        shortMyth: '영지주의, 신플라톤주의, 스토아 철학',
+        biblical: '로마의 10대 박해와 순교자들(폴리갑·유스티누스), 밀라노 칙령(313), 니케아 공의회(325·삼위일체), 히에로니무스, 아우구스티누스.',
+        world: '로마 5현제 시대(마르쿠스 아우렐리우스), 콘스탄티노플 천도, 게르만족 대이동, 서로마 제국 멸망(476).',
+        myth: '영지주의(물질 악 이원론), 신플라톤주의, 로마 멸망을 기독교 탓으로 돌리는 이교 로마 사상.',
+        worldviewPoint: '세속 제국(로마)은 무너져도 하나님의 도성은 영원하다는 아우구스티누스의 역사 철학이 확립됩니다.',
+        stages: {
+          grammar: {
+            shortBook: '《폴리갑·아우구스티누스 이야기》',
+            book: '《폴리갑과 초대교회 순교자들》 / 《아우구스티누스 이야기》',
+            author: '교회사 인물 전기',
+            reason: '박해 속에서도 신앙을 지킨 순교자들과 회심한 아우구스티누스의 실제 이야기를 통해 믿음의 용기를 배웁니다.',
+            guide: '로마 황제에게 분향하기만 하면 살 수 있었는데도 초대교회 성도들이 순교를 택한 이유는 무엇일까요?'
+          },
+          logic: {
+            shortBook: '《고백록》·《명상록》 발췌',
+            book: '아우구스티누스 《고백록》 / 마르쿠스 아우렐리우스 《명상록》 발췌',
+            author: '아우구스티누스 / 아우렐리우스',
+            reason: '스토아 철학자 황제의 자기 통제와 아우구스티누스의 은혜 고백을 비교하며 인간 이성의 한계를 분석합니다.',
+            guide: '로마가 약탈당했을 때 이교도들은 기독교 탓을 했습니다. 아우구스티누스가 이에 대해 어떻게 반박했는지 핵심 논리를 정리해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《고백록》·《신국론》',
+            book: '아우구스티누스 《고백록》 · 《신국론(The City of God)》',
+            author: '아우구스티누스',
+            reason: '고대 세계의 종말 앞에서 두 도성(하나님 사랑 vs 자기 사랑)의 대립을 다룬 기독교 역사 철학의 기념비적 원전을 탐구합니다.',
+            guide: '에세이 주제: "아우구스티누스의 《신국론》이 제시하는 두 도성의 대립은 오늘날 문화와 정치를 해석하는 데 어떤 통찰을 주는가?"'
+          }
+        }
+      },
+      {
+        id: 12,
+        eraGroup: '4',
+        shortPeriod: 'AD 476~1000',
+        period: 'AD 476~1000',
+        title: '중세 초기와 바이킹 시대',
+        shortBiblical: '베네딕투스 수도원(고전 보존), 유럽 선교',
+        shortWorld: '샤를마뉴 대제, 이슬람 확장, 바이킹, 통일신라·고려',
+        shortMyth: '북유럽 신화(오딘·토르), 베오울프, 아서 왕 전설',
+        biblical: '베네딕투스 수도원 운동(성경과 고전 사본 보존), 아일랜드·게르만 선교(성 패트릭·보니파티우스), 그레고리우스 1세.',
+        world: '프랑크 왕국과 샤를마뉴 대제(카롤링거 르네상스), 이슬람 세력 확장, 바이킹의 유럽 침입, 한반도 통일신라 및 고려 건국.',
+        myth: '게르만 영웅 서사시 《베오울프》, 켈트·영국의 아서 왕 전설 형성, 북유럽 신화(라그나로크) 구전 전성기.',
+        worldviewPoint: '운명에 패배해 죽는 북유럽 신화의 신들과 달리, 기독교 복음은 폭력적인 바이킹과 게르만 문화를 변혁했습니다.',
+        stages: {
+          grammar: {
+            shortBook: '《어린이를 위한 베오울프》',
+            book: '《어린이를 위한 베오울프》 / 《아더 왕과 원탁의 기사》',
+            author: '로즈마리 서트클리프 / 하워드 파일',
+            reason: '북유럽과 중세 초기의 영웅 이야기를 즐겁게 읽으며, 이교 문화가 기독교를 만나 변화해 간 흐름을 익힙니다.',
+            guide: '로마가 무너진 혼란 속에서도 수도원 수사들이 성경과 고전 책을 손으로 베껴 쓴 덕분에 오늘날 우리가 책을 읽을 수 있습니다.'
+          },
+          logic: {
+            shortBook: '《베오울프》·북유럽 신화',
+            book: '《베오울프(Beowulf)》 (청소년 완역) 및 북유럽 신화 비교',
+            author: '고대 영어 서사시',
+            reason: '이교적 영웅 전설 안에 기독교적 시각(괴물 그렌델을 가인의 후손으로 묘사 등)이 어떻게 녹아들었는지 분석합니다.',
+            guide: '북유럽 신화의 신들은 최후의 전쟁(라그나로크)에서 죽음을 맞이합니다. 운명에 패배하는 신화와 성경의 최후 승리를 비교해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《베오울프》·《철학의 위안》',
+            book: '《베오울프》 원전 · 보에티우스 《철학의 위안》',
+            author: '작자 미상 / 보에티우스',
+            reason: '중세 초기의 전환기 문학을 통해 이교적 명예·운명관과 기독교적 섭리·겸손의 윤리가 충돌하는 양상을 비평합니다.',
+            guide: '토론 주제: "《베오울프》의 저자는 이교적 영웅주의를 찬양하는가, 아니면 명예만 추구하다 쇠락하는 이교 세계의 한계를 애도하는가?"'
+          }
+        }
+      },
+      {
+        id: 13,
+        eraGroup: '4',
+        shortPeriod: 'AD 1000~1350',
+        period: 'AD 1000~1350',
+        title: '중세 성기와 십자군 · 스콜라주의',
+        shortBiblical: '동서 분열(1054), 안셀무스, 토마스 아퀴나스',
+        shortWorld: '십자군, 유럽 대학 설립(트리비움), 마그나 카르타',
+        shortMyth: '기사도 로망스, 《신 에다》 기록, 아리스토텔레스 재발견',
+        biblical: '동서 교회 대분열(1054), 안셀무스, 토마스 아퀴나스(스콜라 철학), 프란치스코 수도회, 기독교 대학의 탄생.',
+        world: '십자군 원정, 유럽 최초 대학들 설립(볼로냐·파리·옥스퍼드 — 트리비움 교육), 영국 마그나 카르타(1215), 몽골 제국, 흑사병 시작.',
+        myth: '중세 기사도 로망스(《롤랑의 노래》), 북유럽 신화 《신 에다》 문헌 기록(13세기), 이슬람권을 통한 아리스토텔레스 재발견.',
+        worldviewPoint: '기독교 고전교육의 핵심인 트리비움(문법·논리·수사학)이 중세 대학의 표준 교과로 꽃피우며 신앙과 이성의 조화를 탐구했습니다.',
+        stages: {
+          grammar: {
+            shortBook: '《로빈 후드》·《벽 속의 문》',
+            book: '《로빈 후드 이야기》 / 《벽 속의 문(The Door in the Wall)》',
+            author: '하워드 파일 / 마거릿 드 안젤리',
+            reason: '중세의 성, 기사도, 수도원 문화를 생생히 익히며 역경 속에서 용기와 섬김을 배우는 소년의 성장을 따라갑니다.',
+            guide: '중세 대학에서 학생들이 가장 먼저 배운 세 과목이 바로 "문법, 논리, 수사학(트리비움)"이었습니다. 지금 우리 공부와 어떻게 연결될까요?'
+          },
+          logic: {
+            shortBook: '《캔터베리 이야기》',
+            book: '제프리 초서 《캔터베리 이야기》 (선별) / 마그나 카르타',
+            author: '제프리 초서',
+            reason: '중세 사회 각계각층과 타락한 성직자들의 위선을 날카롭게 풍자한 문학을 통해 종교개혁의 필연적 배경을 파악합니다.',
+            guide: '영국의 마그나 카르타(대헌장)가 "왕도 법 아래 있다"는 원칙을 세운 배경을 성경적 권위관과 연결해 정리해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '단테 《신곡》·안셀무스',
+            book: '단테 《신곡(지옥·연옥·천국)》 · 안셀무스 《하나님은 왜 인간이 되셨는가》',
+            author: '단테 알리기에리 / 안셀무스',
+            reason: '중세 기독교 세계관의 총합인 《신곡》을 읽으며 죄의 본질과 하나님의 공의·사랑을 문학적·신학적으로 깊이 비평합니다.',
+            guide: '에세이 주제: "단테의 《신곡》에서 이성(베르길리우스)은 인간을 어디까지 인도할 수 있으며, 은혜(베아트리체)가 필요한 지점은 어디인가?"'
+          }
+        }
+      },
+      {
+        id: 14,
+        eraGroup: '5',
+        shortPeriod: 'AD 1350~1600',
+        period: 'AD 1350~1600',
+        title: '르네상스와 종교개혁',
+        shortBiblical: '위클리프·후스, 루터(1517), 칼빈 《기독교 강요》',
+        shortWorld: '인쇄술, 르네상스, 대항해시대, 조선·임진왜란',
+        shortMyth: '인간 중심 인문주의, 마키아벨리 현실 정치론',
+        biblical: '종교개혁 선구자(위클리프·후스), 마르틴 루터의 95개조 반박문(1517), 장 칼빈의 《기독교 강요》, 오직 성경·믿음·은혜의 회복.',
+        world: '구텐베르크 금속활자 인쇄술, 이탈리아 르네상스, 대항해시대, 조선 건국(1392)·훈민정음 반포 및 임진왜란(1592).',
+        myth: '인간 중심적 르네상스 인문주의(고전 부흥), 마키아벨리의 《군주론》(도덕을 배제한 권력 정치), 코페르니쿠스 과학혁명.',
+        worldviewPoint: '르네상스의 "원전으로 돌아가자(Ad Fontes)"와 종교개혁의 "오직 성경(Sola Scriptura)"이 만나 성경적 고전교육이 부흥합니다.',
+        stages: {
+          grammar: {
+            shortBook: '《어린이를 위한 셰익스피어》',
+            book: '《어린이를 위한 셰익스피어 이야기》 / 루터와 인쇄술',
+            author: '찰스 & 메리 램',
+            reason: '인쇄술 덕분에 누구나 자국어로 성경을 읽게 된 감동을 익히고, 동시대 최고 문학가 셰익스피어의 줄거리를 미리 접합니다.',
+            guide: '구텐베르크의 인쇄기가 발명되지 않았다면 종교개혁이 어떻게 달라졌을까요? 성경을 직접 읽게 된 변화가 왜 중요할까요?'
+          },
+          logic: {
+            shortBook: '《맥베스》·《베니스의 상인》',
+            book: '《맥베스》 · 《베니스의 상인》 / 《돈키호테》',
+            author: '셰익스피어 / 세르반테스',
+            reason: '야망과 죄책감(맥베스), 공의와 자비(베니스의 상인)를 다룬 희곡을 통해 종교개혁 이후 인간의 내면과 도덕을 탐구합니다.',
+            guide: '르네상스의 "원전으로 돌아가자" 운동이 어떻게 종교개혁의 "오직 성경" 운동과 맞물려 작동했는지 비교해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《햄릿》·《군주론》·《기독교 강요》',
+            book: '《햄릿》 · 《군주론》 · 칼빈 《기독교 강요》 발췌',
+            author: '셰익스피어 / 마키아벨리 / 칼빈',
+            reason: '도덕을 배제한 마키아벨리의 권력 정치론과 성경적 소명·통치관을 대조하며 인간 본성과 권위를 논증합니다.',
+            guide: '토론 주제: "마키아벨리의 《군주론》이 제시하는 권력 유지의 논리는 기독교적 정의와 양립할 수 있는가?"'
+          }
+        }
+      },
+      {
+        id: 15,
+        eraGroup: '5',
+        shortPeriod: 'AD 1600~1800',
+        period: 'AD 1600~1800',
+        title: '청교도 · 계몽주의와 대각성',
+        shortBiblical: '웨스트민스터 신앙고백, 청교도, 1차 대각성(에드워즈)',
+        shortWorld: '영국 명예혁명, 미국 독립(1776), 프랑스 혁명(1789)',
+        shortMyth: '이신론(Deism), 이성 만능 계몽주의, 루소 사회계약론',
+        biblical: '웨스트민스터 신앙고백서(1647), 청교도 운동(존 번연·존 밀턴), 1차 대각성 운동(조나단 에드워즈·조지 휫필드).',
+        world: '30년 전쟁, 영국 명예혁명, 미국 독립혁명(1776), 프랑스 대혁명(1789), 산업혁명 시작, 조선 영·정조 시대.',
+        myth: '이신론(하나님은 창조 후 개입하지 않는다), 인간 이성 만능의 계몽주의(볼테르·루소), 성경의 초자연적 계시 거부.',
+        worldviewPoint: '계몽주의가 이성을 하나님 자리에 올려놓을 때, 청교도와 대각성 운동은 지성과 영성이 결합된 성경적 신앙을 지켜냈습니다.',
+        stages: {
+          grammar: {
+            shortBook: '《어린이를 위한 천로역정》',
+            book: '《어린이를 위한 천로역정》 / 《로빈슨 크루소》',
+            author: '존 번연 / 다니엘 디포',
+            reason: '기독교인의 순례 여정을 생생한 비유로 그린 《천로역정》을 통해 신앙의 인내와 분별력을 자연스럽게 익힙니다.',
+            guide: '《천로역정》의 주인공 크리스천이 천성을 향해 걸어가며 만나는 유혹들(허영의 시장 등)은 오늘날 어떤 모습일까요?'
+          },
+          logic: {
+            shortBook: '《두 도시 이야기》·《걸리버 여행기》',
+            book: '《두 도시 이야기》 / 《걸리버 여행기》',
+            author: '찰스 디킨스 / 조너선 스위프트',
+            reason: '프랑스 혁명의 폭력성(디킨스)과 계몽주의 이성의 오만에 대한 풍자(스위프트)를 읽으며 이성 만능주의의 한계를 파악합니다.',
+            guide: '미국 독립혁명과 프랑스 대혁명이 모두 "자유"를 외쳤지만 왜 전혀 다른 결과로 이어졌는지 세계관적 토대를 비교해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《실낙원》·《신앙 감정론》',
+            book: '존 밀턴 《실낙원》 · 조나단 에드워즈 《신앙 감정론》 · 루소 《사회계약론》',
+            author: '밀턴 / 에드워즈 / 루소',
+            reason: '타락과 자유의지를 노래한 청교도 서사시 《실낙원》과, 인간 선성을 전제한 루소의 계몽주의 사상을 정면으로 대조합니다.',
+            guide: '에세이 주제: "루소의 자연 상태 인간(성선설)과 성경적 타락 교리는 교육과 정치 제도를 어떻게 정반대로 설계하게 만드는가?"'
+          }
+        }
+      },
+      {
+        id: 16,
+        eraGroup: '5',
+        shortPeriod: 'AD 1800~1914',
+        period: 'AD 1800~1914',
+        title: '근대 선교와 산업 · 이념의 시대',
+        shortBiblical: '노예제 폐지(윌버포스), 근대 세계 선교(조선 선교)',
+        shortWorld: '산업혁명, 제국주의, 남북전쟁, 조선 개항·대한제국',
+        shortMyth: '진화론(다윈), 마르크스주의, 니체("신은 죽었다"), 공교육 확산',
+        biblical: '윌리엄 윌버포스의 노예제 폐지, 2차 대각성, 근대 개신교 세계 선교의 황금기(허드슨 테일러·언더우드·아펜젤러의 조선 선교).',
+        world: '산업혁명과 도시화, 미국 남북전쟁, 서구 제국주의 팽창, 조선 개항(1876)과 대한제국, 국가 주도 공교육 시스템의 본격 확립.',
+        myth: '찰스 다윈의 《종의 기원》(진화론), 카를 마르크스의 유물론, 프리드리히 니체의 허무주의("신은 죽었다"), 자유주의 신학.',
+        worldviewPoint: '진화론과 무신론적 이념이 서구 공교육을 장악하기 시작한 시기로, Repairing the Ruins가 진단하는 "교육의 폐허"의 기원입니다.',
+        stages: {
+          grammar: {
+            shortBook: '《작은 아씨들》·《보물섬》',
+            book: '《작은 아씨들》 / 《보물섬》 / 조선 초기 선교사 전기',
+            author: '루이자 메이 올컷 / 스티븐슨',
+            reason: '근대 격변기 속에서도 가정의 사랑, 용기, 희생을 지켜낸 명작과 한국에 복음을 전한 선교사들의 이야기를 익힙니다.',
+            guide: '언더우드와 아펜젤러 같은 선교사들이 조선에 와서 교회뿐만 아니라 학교와 병원을 함께 세운 이유는 무엇일까요?'
+          },
+          logic: {
+            shortBook: '《프랑켄슈타인》·《지킬과 하이드》',
+            book: '《프랑켄슈타인》 / 《지킬 박사와 하이드》 / 《오만과 편견》',
+            author: '메리 셸리 / 스티븐슨 / 제인 오스틴',
+            reason: '창조주 노릇을 하려는 과학의 오만(셸리)과 인간 내면의 죄성(스티븐슨)을 통해 근대 진보주의의 환상을 논리적으로 분석합니다.',
+            guide: '다윈의 진화론과 마르크스주의가 "인간은 하나님의 형상"이라는 성경적 인간관을 어떻게 흔들었는지 인과관계를 정리해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《죄와 벌》·《카라마조프가의 형제들》',
+            book: '도스토옙스키 《죄와 벌》 · 《카라마조프가의 형제들》 · 체스터턴 《정통》',
+            author: '도스토옙스키 / G.K. 체스터턴',
+            reason: '"하나님이 없다면 모든 것이 허용된다"는 근대 무신론·허무주의의 귀결을 원전으로 마주하고 기독교 변증으로 응답합니다.',
+            guide: '토론 주제: "《죄와 벌》의 라스콜니코프가 빠진 초인 사상은 니체의 철학과 어떻게 연결되며, 복음만이 그 죄책감을 해결할 수 있는 이유는 무엇인가?"'
+          }
+        }
+      },
+      {
+        id: 17,
+        eraGroup: '6',
+        shortPeriod: 'AD 1914~현재',
+        period: 'AD 1914~현재',
+        title: '현대사와 포스트모더니즘',
+        shortBiblical: '본회퍼·C.S. 루이스 변증, 기독교 고전교육 회복 운동(ACCS)',
+        shortWorld: '1·2차 세계대전, 냉전, 광복·6.25, 디지털·AI 혁명',
+        shortMyth: '상대주의, 포스트모더니즘, 실용주의·가치 중립 공교육 신화',
+        biblical: '전체주의에 맞선 본회퍼, C.S. 루이스·프란시스 쉐퍼의 변증, 한국교회의 부흥, 더글라스 윌슨과 ACCS의 기독교 고전교육 회복 운동.',
+        world: '1·2차 세계대전과 홀로코스트, 냉전 체제, 대한민국 광복(1945)·6.25전쟁과 산업화, 인터넷 및 인공지능(AI) 시대의 도래.',
+        myth: '절대 진리를 부정하는 포스트모더니즘·도덕적 상대주의, 존 듀이의 실용주의 교육, "가치 중립적 공교육"이라는 세속 인본주의 신화.',
+        worldviewPoint: '절대 진리가 해체된 현대의 "무너진 폐허(Ruins)"를 수리하기 위해, 가정과 교회가 성경적 세계관과 트리비움을 되찾아야 합니다.',
+        stages: {
+          grammar: {
+            shortBook: '《나니아 연대기》·《호빗》',
+            book: '《나니아 연대기》 / 《호빗》',
+            author: 'C.S. 루이스 / J.R.R. 톨킨',
+            reason: '현대 기독교 문학의 거장들이 창조한 판타지 세계를 통해 희생, 용기, 선악의 절대적 기준을 상상력 속에 깊이 심어줍니다.',
+            guide: '《나니아 연대기》에서 아슬란이 에드먼드 대신 돌탁자 위에 오른 사건은 성경의 어떤 사건을 떠올리게 하나요?'
+          },
+          logic: {
+            shortBook: '《동물농장》·《1984》·《반지의 제왕》',
+            book: '조지 오웰 《동물농장》 · 《1984》 / 톨킨 《반지의 제왕》',
+            author: '조지 오웰 / J.R.R. 톨킨',
+            reason: '전체주의가 언어와 역사를 어떻게 조작하는지(오웰) 분석하며, 현대 미디어와 세속 이념을 분별하는 논리적 안목을 기릅니다.',
+            guide: '《동물농장》에서 "모든 동물은 평등하다. 그러나 어떤 동물은 더 평등하다"는 구호가 Repairing the Ruins 6강(평등주의 비판)과 어떻게 연결되는지 토론해 보세요.'
+          },
+          rhetoric: {
+            shortBook: '《인간 폐지》·《멋진 신세계》·《기독교 고전교육을 말하다》',
+            book: 'C.S. 루이스 《인간 폐지》 · 올더스 헉슬리 《멋진 신세계》 · 《Repairing the Ruins》',
+            author: 'C.S. 루이스 / 헉슬리 / 더글라스 윌슨',
+            reason: '절대 가치(도, Tao)를 제거한 현대 교육이 "가슴 없는 인간"을 만들어낸다는 루이스의 진단을 통해 기독교 고전교육의 사명을 논증합니다.',
+            guide: '에세이 주제: "C.S. 루이스의 《인간 폐지》와 더글라스 윌슨의 《Repairing the Ruins》를 바탕으로, 가치 중립을 표방하는 현대 공교육의 한계와 기독교 고전교육의 대안을 논증하라."'
+          }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 5. 애플리케이션 상태
+    // =========================================================================
+    let currentStage = 'grammar';      // 'grammar' | 'logic' | 'rhetoric'
+    let currentEra = 'all';            // 'all' | '1' ~ '6'
+    let currentViewMode = 'both';      // 'both' | 'graph' | 'list'
+    let graphZoom = 'compact';         // 'compact' | 'wide'
+    let searchQuery = '';
+    let selectedEraId = null;          // 그래프에서 클릭해 선택된 시대 ID
+    const activeLanes = {
+      biblical: true,
+      world: true,
+      myth: true,
+      classic: true
+    };
+    const expandedCompareIds = new Set();
+
+    // =========================================================================
+    // 6. 초기화 및 상태 전환 함수
+    // =========================================================================
+    function init() {
+      updateViewModeUI();
+      updateStageTabs();
+      updateZoomButtons();
+      renderEraFilters();
+      renderLaneLegend();
+      renderStageBanner();
+      renderAll();
+    }
+
+    function renderAll() {
+      const filtered = getFilteredData();
+      renderSwimlaneGraph(filtered);
+      renderGraphSelectedDetail(filtered);
+      renderTimelineCards(filtered);
+    }
+
+    function setStage(stage) {
+      if (currentStage === stage) return;
+      currentStage = stage;
+      updateStageTabs();
+      renderStageBanner();
+      renderAll();
+    }
+
+    function setEra(eraId) {
+      currentEra = eraId;
+      renderEraFilters();
+      renderAll();
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      updateViewModeUI();
+      const filtered = getFilteredData();
+      renderGraphSelectedDetail(filtered);
+    }
+
+    function setGraphZoom(zoom) {
+      graphZoom = zoom;
+      updateZoomButtons();
+      renderSwimlaneGraph(getFilteredData());
+    }
+
+    function toggleLane(laneId) {
+      // 최소 1개 레인은 켜져 있도록 유지
+      const activeCount = Object.values(activeLanes).filter(Boolean).length;
+      if (activeLanes[laneId] && activeCount <= 1) return;
+      activeLanes[laneId] = !activeLanes[laneId];
+      renderLaneLegend();
+      renderSwimlaneGraph(getFilteredData());
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim();
+      const clearBtn = document.getElementById('clear-search-btn');
+      clearBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderAll();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+      input.focus();
+    }
+
+    function resetAllFilters() {
+      currentEra = 'all';
+      selectedEraId = null;
+      clearSearch();
+      renderEraFilters();
+      renderAll();
+    }
+
+    function toggleCompareStages(id) {
+      if (expandedCompareIds.has(id)) {
+        expandedCompareIds.delete(id);
+      } else {
+        expandedCompareIds.add(id);
+      }
+      renderAll();
+    }
+
+    // 그래프의 특정 시대 클릭 시 처리
+    function selectEraFromGraph(id) {
+      selectedEraId = id;
+      const filtered = getFilteredData();
+      renderSwimlaneGraph(filtered);
+      renderGraphSelectedDetail(filtered);
+
+      if (currentViewMode === 'both') {
+        const cardEl = document.getElementById(`era-card-${id}`);
+        if (cardEl) {
+          // 기존 하이라이트 제거 후 새 카드 하이라이트
+          document.querySelectorAll('.card-highlight').forEach(el => el.classList.remove('card-highlight'));
+          cardEl.classList.add('card-highlight');
+          const yOffset = -145; // sticky 헤더 높이 보정
+          const y = cardEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      } else if (currentViewMode === 'graph') {
+        const detailEl = document.getElementById('graph-selected-detail');
+        if (detailEl) {
+          detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. UI 업데이트 헬퍼
+    // =========================================================================
+    function updateViewModeUI() {
+      const modes = ['both', 'graph', 'list'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`view-${m}`);
+        if (m === currentViewMode) {
+          btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-gray-900 shadow-sm border border-gray-200 transition';
+        } else {
+          btn.className = 'px-3 py-1.5 text-xs font-medium rounded-lg text-gray-500 hover:text-gray-800 transition';
+        }
+      });
+
+      const graphSec = document.getElementById('graph-section');
+      const listSec = document.getElementById('timeline-list-section');
+
+      graphSec.classList.toggle('hidden', currentViewMode === 'list');
+      listSec.classList.toggle('hidden', currentViewMode === 'graph');
+    }
+
+    function updateStageTabs() {
+      const tabs = ['grammar', 'logic', 'rhetoric'];
+      const activeStyles = {
+        grammar: 'bg-[#1E3A5F] text-white shadow-sm',
+        logic: 'bg-[#0F766E] text-white shadow-sm',
+        rhetoric: 'bg-[#4338CA] text-white shadow-sm'
+      };
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (t === currentStage) {
+          el.className = `flex-1 lg:flex-none px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all ${activeStyles[t]}`;
+          el.setAttribute('aria-selected', 'true');
+        } else {
+          el.className = 'flex-1 lg:flex-none px-3 sm:px-5 py-2 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all';
+          el.setAttribute('aria-selected', 'false');
+        }
+      });
+    }
+
+    function updateZoomButtons() {
+      const compactBtn = document.getElementById('zoom-compact');
+      const wideBtn = document.getElementById('zoom-wide');
+      if (graphZoom === 'compact') {
+        compactBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-gray-900 text-white transition';
+        wideBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-gray-600 hover:text-gray-900 transition';
+      } else {
+        compactBtn.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-gray-600 hover:text-gray-900 transition';
+        wideBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-gray-900 text-white transition';
+      }
+    }
+
+    function renderEraFilters() {
+      const container = document.getElementById('era-filter-container');
+      container.innerHTML = ERA_FILTERS.map(f => {
+        const isActive = currentEra === f.id;
+        return `
+          <button
+            type="button"
+            onclick="setEra('${f.id}')"
+            class="shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
+              isActive
+                ? 'bg-gray-900 text-white border-gray-900'
+                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-900'
+            }"
+          >
+            ${f.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderLaneLegend() {
+      const container = document.getElementById('lane-legend-container');
+      container.innerHTML = LANES.map(lane => {
+        const isOn = activeLanes[lane.id];
+        return `
+          <button
+            type="button"
+            onclick="toggleLane('${lane.id}')"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+              isOn
+                ? `${lane.softBg} ${lane.textClass} ${lane.borderClass}`
+                : 'bg-gray-100 text-gray-400 border-gray-200 line-through opacity-60'
+            }"
+            title="클릭하여 레인 표시 켜기/끄기"
+          >
+            <span class="w-2 h-2 rounded-full ${isOn ? lane.bgClass : 'bg-gray-300'}"></span>
+            ${lane.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStageBanner() {
+      const info = STAGE_INFO[currentStage];
+      const banner = document.getElementById('stage-principle-banner');
+      banner.classList.remove('stage-fade');
+      void banner.offsetWidth;
+      banner.classList.add('stage-fade');
+
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2.5 mb-2">
+          <span class="px-2.5 py-1 text-xs font-semibold rounded-md ${info.badgeColor}">
+            ${info.label}
+          </span>
+          <h2 class="font-serif-kr text-base sm:text-lg font-bold text-gray-900">
+            ${info.summary}
+          </h2>
+        </div>
+        <p class="text-sm text-gray-700 leading-relaxed mb-3">
+          ${info.principle}
+        </p>
+        <ul class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          ${info.points.map(pt => `
+            <li class="text-xs text-gray-600 bg-[#FAFAF8] border border-gray-200/80 rounded-lg px-3 py-2 leading-relaxed">
+              ${pt}
+            </li>
+          `).join('')}
+        </ul>
+      `;
+    }
+
+    function getFilteredData() {
+      const q = searchQuery.toLowerCase();
+      return TIMELINE_DATA.filter(item => {
+        const matchesEra = currentEra === 'all' || item.eraGroup === currentEra;
+        if (!matchesEra) return false;
+        if (!q) return true;
+
+        const searchable = [
+          item.period, item.title, item.biblical, item.world, item.myth, item.worldviewPoint,
+          item.stages.grammar.book, item.stages.grammar.author, item.stages.grammar.guide,
+          item.stages.logic.book, item.stages.logic.author, item.stages.logic.guide,
+          item.stages.rhetoric.book, item.stages.rhetoric.author, item.stages.rhetoric.guide
+        ].join(' ').toLowerCase();
+
+        return searchable.includes(q);
+      });
+    }
+
+    // =========================================================================
+    // 8. 인터랙티브 Swimlane 그래프 렌더링
+    // =========================================================================
+    function renderSwimlaneGraph(filtered) {
+      const canvas = document.getElementById('swimlane-graph-canvas');
+      if (filtered.length === 0) {
+        canvas.innerHTML = `
+          <div class="py-12 text-center text-sm text-gray-500">
+            표시할 연대 데이터가 없습니다.
+          </div>
+        `;
+        return;
+      }
+
+      const colWidth = graphZoom === 'compact' ? 116 : 184;
+      const labelColWidth = 148;
+      const totalWidth = labelColWidth + filtered.length * colWidth;
+      const visibleLanes = LANES.filter(l => activeLanes[l.id]);
+      const stageShort = STAGE_INFO[currentStage].shortLabel;
+
+      // BC/AD 기준선 위치 계산 (id === 10: 신약 시대 컬럼의 시작 지점)
+      const christIdx = filtered.findIndex(item => item.isCenterOfHistory);
+
+      let html = `
+        <div style="width: ${totalWidth}px; min-width: 100%;" class="relative">
+          <!-- 상단 X축 헤더 (연대 및 시대명) -->
+          <div class="flex border-b border-gray-200 bg-[#FAFAF8]">
+            <div style="width: ${labelColWidth}px;" class="shrink-0 sticky left-0 z-20 bg-[#FAFAF8] border-r border-gray-200 px-3 py-3 flex items-center">
+              <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">구분 / 연대축</span>
+            </div>
+            <div class="flex flex-1 relative">
+              ${filtered.map(item => {
+                const isSelected = selectedEraId === item.id;
+                const isChrist = item.isCenterOfHistory;
+                return `
+                  <button
+                    type="button"
+                    onclick="selectEraFromGraph(${item.id})"
+                    style="width: ${colWidth}px;"
+                    class="shrink-0 px-2 py-2.5 text-left border-r border-gray-200/80 transition hover:bg-gray-100/80 relative ${
+                      isSelected ? 'bg-[#1E3A5F]/10' : isChrist ? 'bg-amber-50/60' : ''
+                    }"
+                  >
+                    <div class="flex items-center justify-between gap-1 mb-0.5">
+                      <span class="text-[10px] font-bold ${isChrist ? 'text-amber-800' : 'text-gray-400'} tabular-nums">
+                        ${String(item.id).padStart(2, '0')} · ${item.shortPeriod}
+                      </span>
+                    </div>
+                    <p class="text-xs font-bold text-gray-900 truncate" title="${item.title}">
+                      ${item.title}
+                    </p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- 4개 Swimlane 레인 본문 -->
+          <div class="relative">
+            ${christIdx !== -1 ? `
+              <!-- 역사의 중심: 예수 그리스도(BC/AD) 수직 기준선 -->
+              <div
+                style="left: ${labelColWidth + christIdx * colWidth}px;"
+                class="absolute top-0 bottom-0 z-10 pointer-events-none border-l-2 border-dashed border-amber-600/80"
+              >
+                <div class="sticky top-0 -translate-x-1/2 mt-1 px-2 py-0.5 rounded-full bg-amber-700 text-white text-[10px] font-bold whitespace-nowrap shadow-sm">
+                  역사의 중심: 예수 그리스도 (BC/AD)
+                </div>
+              </div>
+            ` : ''}
+
+            ${visibleLanes.map(lane => {
+              const laneSub = lane.id === 'classic' ? stageShort : lane.subLabel;
+              return `
+                <div class="flex border-b border-gray-200/80 last:border-b-0">
+                  <!-- 좌측 고정 레인 라벨 -->
+                  <div style="width: ${labelColWidth}px;" class="shrink-0 sticky left-0 z-20 bg-white border-r border-gray-200 px-3 py-3.5 flex flex-col justify-center">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full ${lane.bgClass} shrink-0"></span>
+                      <span class="text-xs font-bold text-gray-900">${lane.label}</span>
+                    </div>
+                    <span class="text-[10px] text-gray-500 pl-4 mt-0.5">${laneSub}</span>
+                  </div>
+
+                  <!-- 우측 시대별 바(Bar) 셀 -->
+                  <div class="flex flex-1">
+                    ${filtered.map(item => {
+                      const isSelected = selectedEraId === item.id;
+                      let barText = '';
+                      if (lane.id === 'biblical') barText = item.shortBiblical;
+                      else if (lane.id === 'world') barText = item.shortWorld;
+                      else if (lane.id === 'myth') barText = item.shortMyth;
+                      else if (lane.id === 'classic') barText = item.stages[currentStage].shortBook;
+
+                      return `
+                        <div
+                          style="width: ${colWidth}px;"
+                          class="shrink-0 p-1.5 border-r border-gray-100 flex items-center ${
+                            isSelected ? 'bg-[#1E3A5F]/[0.06]' : item.isCenterOfHistory ? 'bg-amber-50/30' : ''
+                          }"
+                        >
+                          <button
+                            type="button"
+                            onclick="selectEraFromGraph(${item.id})"
+                            onmouseenter="showTooltip(event, ${item.id}, '${lane.id}')"
+                            onmousemove="moveTooltip(event)"
+                            onmouseleave="hideTooltip()"
+                            class="w-full h-11 px-2.5 py-1.5 rounded-lg text-left transition-all border flex items-center ${
+                              isSelected
+                                ? `${lane.bgClass} text-white border-transparent shadow-sm ring-2 ring-offset-1 ring-gray-900/20`
+                                : `${lane.softBg} ${lane.textClass} ${lane.borderClass} hover:brightness-95`
+                            }"
+                          >
+                            <span class="text-[11px] font-semibold leading-snug line-clamp-2">
+                              ${barText}
+                            </span>
+                          </button>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      canvas.innerHTML = html;
+    }
+
+    // 툴팁 표시/이동/숨김
+    function showTooltip(e, eraId, laneId) {
+      const item = TIMELINE_DATA.find(d => d.id === eraId);
+      if (!item) return;
+
+      const tooltip = document.getElementById('graph-tooltip');
+      const lane = LANES.find(l => l.id === laneId);
+      let detailText = '';
+      if (laneId === 'biblical') detailText = item.biblical;
+      else if (laneId === 'world') detailText = item.world;
+      else if (laneId === 'myth') detailText = item.myth;
+      else if (laneId === 'classic') {
+        const st = item.stages[currentStage];
+        detailText = `<strong>${st.book}</strong> (${st.author}) — ${st.reason}`;
+      }
+
+      tooltip.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-gray-700">
+          <span class="font-bold text-white">${String(item.id).padStart(2, '0')}. ${item.title}</span>
+          <span class="text-[10px] text-amber-300 font-semibold shrink-0">${item.period}</span>
+        </div>
+        <p class="text-[11px] font-semibold text-gray-300 mb-1">${lane.label}</p>
+        <p class="text-xs text-gray-100 mb-2">${detailText}</p>
+        <div class="pt-1.5 border-t border-gray-700/80 text-[11px] text-amber-200/95">
+          <span class="font-semibold">세계관 포인트:</span> ${item.worldviewPoint}
+        </div>
+      `;
+
+      tooltip.classList.remove('hidden');
+      moveTooltip(e);
+    }
+
+    function moveTooltip(e) {
+      const tooltip = document.getElementById('graph-tooltip');
+      if (tooltip.classList.contains('hidden')) return;
+      const pad = 14;
+      const rect = tooltip.getBoundingClientRect();
+      let x = e.clientX + pad;
+      let y = e.clientY + pad;
+
+      if (x + rect.width > window.innerWidth - 10) {
+        x = e.clientX - rect.width - pad;
+      }
+      if (y + rect.height > window.innerHeight - 10) {
+        y = e.clientY - rect.height - pad;
+      }
+      tooltip.style.left = `${Math.max(8, x)}px`;
+      tooltip.style.top = `${Math.max(8, y)}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById('graph-tooltip').classList.add('hidden');
+    }
+
+    // 그래프만 크게 보기 모드일 때 하단에 선택된 시대 상세 카드 즉시 표시
+    function renderGraphSelectedDetail(filtered) {
+      const panel = document.getElementById('graph-selected-detail');
+      if (currentViewMode !== 'graph') {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const target = filtered.find(d => d.id === selectedEraId) || filtered[0];
+      if (!target) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold text-[#1E3A5F]">선택된 시대 상세 정보</span>
+          <button type="button" onclick="setViewMode('both')" class="text-xs font-medium text-gray-500 hover:text-gray-900 underline">
+            전체 상세 연표 함께 보기
+          </button>
+        </div>
+        ${buildEraCardHTML(target, true)}
+      `;
+    }
+
+    // =========================================================================
+    // 9. 상세 연표 카드 리스트 렌더링
+    // =========================================================================
+    function renderTimelineCards(filtered) {
+      const container = document.getElementById('timeline-container');
+      const emptyState = document.getElementById('empty-state');
+      const countEl = document.getElementById('result-count');
+
+      countEl.textContent = `총 ${filtered.length}개의 세부 시대가 표시되고 있습니다.`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = filtered.map(item => buildEraCardHTML(item, false)).join('');
+    }
+
+    function buildEraCardHTML(item, isEmbedded) {
+      const activeStageData = item.stages[currentStage];
+      const stageShort = STAGE_INFO[currentStage].shortLabel;
+      const isCompareOpen = expandedCompareIds.has(item.id);
+      const isHighlighted = !isEmbedded && selectedEraId === item.id;
+
+      return `
+        <article
+          id="${isEmbedded ? `embedded-card-${item.id}` : `era-card-${item.id}`}"
+          class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden transition ${isHighlighted ? 'card-highlight' : 'hover:border-gray-300'}"
+        >
+          <!-- 카드 헤더 -->
+          <div class="px-5 py-3.5 ${item.isCenterOfHistory ? 'bg-amber-50/70' : 'bg-[#FAFAF8]/80'} border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex flex-wrap items-baseline gap-2.5">
+              <span class="text-xs font-bold text-gray-400 tabular-nums">${String(item.id).padStart(2, '0')}</span>
+              <h3 class="font-serif-kr text-lg font-bold text-gray-900">${item.title}</h3>
+              ${item.isCenterOfHistory ? `
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-700 text-white">
+                  역사의 중심 (BC/AD)
+                </span>
+              ` : ''}
+            </div>
+            <span class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-white text-gray-700 border border-gray-200">
+              ${item.period}
+            </span>
+          </div>
+
+          <!-- 3개 역사·문화 영역 그리드 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-200">
+            <div class="p-5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A5F]"></span>
+                <h4 class="text-xs font-bold text-[#1E3A5F]">
+                  성경 · 교회사 <span class="font-normal text-gray-400">(실제 사건)</span>
+                </h4>
+              </div>
+              <p class="text-sm text-gray-700 leading-relaxed">${item.biblical}</p>
+            </div>
+
+            <div class="p-5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#0F766E]"></span>
+                <h4 class="text-xs font-bold text-[#0F766E]">
+                  세계사 · 한국사 <span class="font-normal text-gray-400">(실제 문명)</span>
+                </h4>
+              </div>
+              <p class="text-sm text-gray-700 leading-relaxed">${item.world}</p>
+            </div>
+
+            <div class="p-5 bg-[#9A3412]/[0.02]">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#9A3412]"></span>
+                <h4 class="text-xs font-bold text-[#9A3412]">
+                  당시 신화 · 사상 <span class="font-normal text-gray-400">(지어낸 이야기·세속 사상)</span>
+                </h4>
+              </div>
+              <p class="text-sm text-gray-700 leading-relaxed">${item.myth}</p>
+            </div>
+          </div>
+
+          <!-- 4. 연계 고전 문학 & 트리비움 학습 질문 -->
+          <div class="border-t border-gray-200 bg-[#4338CA]/[0.03] px-5 py-4 stage-fade">
+            <div class="flex flex-col lg:flex-row lg:items-start gap-4 lg:gap-6">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#4338CA]"></span>
+                  <span class="text-xs font-bold text-[#4338CA]">연계 고전 문학 (${stageShort})</span>
+                </div>
+                <p class="text-sm sm:text-base font-bold text-gray-900 mb-1">
+                  ${activeStageData.book}
+                  <span class="text-xs font-normal text-gray-500 ml-1">— ${activeStageData.author}</span>
+                </p>
+                <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">${activeStageData.reason}</p>
+              </div>
+
+              <div class="flex-1 bg-white rounded-xl border border-gray-200/90 p-3.5 sm:p-4">
+                <p class="text-xs font-bold text-gray-800 mb-1">${stageShort} 단계 핵심 질문 · 가이드</p>
+                <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${activeStageData.guide}</p>
+              </div>
+            </div>
+
+            <!-- 초등·중등·고등 고전 한눈에 비교 토글 -->
+            <div class="mt-3 pt-2.5 border-t border-gray-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <p class="text-xs text-gray-500">
+                <span class="font-semibold text-gray-700">세계관 포인트:</span> ${item.worldviewPoint}
+              </p>
+              <button
+                type="button"
+                onclick="toggleCompareStages(${item.id})"
+                class="inline-flex items-center self-end sm:self-auto gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 shrink-0 transition"
+              >
+                <span>${isCompareOpen ? '전 단계 고전 비교 접기' : '초등·중등·고등 고전 한눈에 비교'}</span>
+                <svg class="w-3.5 h-3.5 transition-transform ${isCompareOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            </div>
+
+            ${isCompareOpen ? `
+              <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                ${['grammar', 'logic', 'rhetoric'].map(st => `
+                  <div class="p-3 rounded-lg border text-xs ${
+                    st === currentStage
+                      ? 'bg-white border-[#4338CA]/40 ring-1 ring-[#4338CA]/20'
+                      : 'bg-white/75 border-gray-200'
+                  }">
+                    <p class="font-bold text-gray-800 mb-1">${STAGE_INFO[st].shortLabel}</p>
+                    <p class="font-semibold text-[#4338CA] mb-0.5">${item.stages[st].book}</p>
+                    <p class="text-gray-500">${item.stages[st].author}</p>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
